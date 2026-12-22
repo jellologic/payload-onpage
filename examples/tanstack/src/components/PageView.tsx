@@ -5,11 +5,7 @@
  * can't reach: non-text values (date, relationship, color, select).
  */
 import React from 'react'
-import {
-  LinkJSXConverter,
-  RichText,
-  type JSXConvertersFunction,
-} from '@payloadcms/richtext-lexical/react'
+import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import type { Editable } from '@payload-onpage/react/annotations'
 
 type Doc = Record<string, any>
@@ -23,16 +19,30 @@ const date = (iso?: string | null) =>
 /**
  * Internal links point at the linked page's URL. The page arrives populated
  * (depth 1); a link added in client mode holds only its id until the next load.
+ * The example renders links itself: Payload 4 canaries dropped
+ * `LinkJSXConverter`'s `internalDocToHref` option in favour of a collection-level
+ * `generateFrontendURL`, which the pinned beta does not have yet.
  */
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
-  ...LinkJSXConverter({
-    internalDocToHref: ({ linkNode }) => {
-      const doc: unknown = linkNode.fields.doc?.value
-      const slug = doc && typeof doc === 'object' && 'slug' in doc ? String(doc.slug) : ''
-      return slug ? (slug === 'home' ? '/' : `/${slug}`) : '#'
-    },
-  }),
+  link: ({ node, nodesToJSX }) => {
+    const { doc, linkType, newTab, url } = node.fields
+    let href = url ?? ''
+    if (linkType === 'internal') {
+      const value: unknown = doc?.value
+      const slug = value && typeof value === 'object' && 'slug' in value ? String(value.slug) : ''
+      href = slug ? (slug === 'home' ? '/' : `/${slug}`) : '#'
+    }
+    return (
+      <a
+        href={href}
+        rel={newTab ? 'noopener noreferrer' : undefined}
+        target={newTab ? '_blank' : undefined}
+      >
+        {nodesToJSX({ nodes: node.children })}
+      </a>
+    )
+  },
 })
 
 export function PageView({ page, e }: { page: Doc; e: Editable }) {
