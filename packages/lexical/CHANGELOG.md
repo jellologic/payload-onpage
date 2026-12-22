@@ -1,5 +1,13 @@
 # @payload-onpage/lexical
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [[`bc46205`](https://github.com/jellologic/payload-onpage/commit/bc46205eb26725f3fd770c886260e29b1b7b2c0c)]:
+  - @payload-onpage/core@0.7.1
+  - @payload-onpage/react@0.7.1
+
 ## 0.7.0
 
 ### Patch Changes
